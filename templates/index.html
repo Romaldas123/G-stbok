@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Romaldas Gästbok</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <h1>Romaldas Gästbok</h1>
+
+    <p>
+        Välkommen till min gästbok! Skriv gärna ett meddelande och din kontaktinformation. Håll tonen trevlig och respektfull. Tack för att du tittade in!
+    </p>
+
+    <form method="POST" action="{{ url_for('guestbook') }}">
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+        <div>
+            <label for="name">Namn:</label>
+            <input type="text" id="name" name="name" maxlength="60">
+        </div>
+        <div>
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" maxlength="50">
+        </div>
+        
+        <div class="phone-group">
+            <label for="country_code">Telefonnummer:</label>
+            <div class="phone-inputs">
+                <select id="country_code" name="country_code">
+                    <option value="+46" selected>Sverige (+46)</option>
+                    <option value="+45">Danmark (+45)</option>
+                    <option value="+47">Norge (+47)</option>
+                    <option value="+358">Finland (+358)</option>
+                    <option value="+1">USA/Kanada (+1)</option>
+                    <option value="+44">Storbritannien (+44)</option>
+                </select>
+                <input type="tel" id="phone_number" name="phone_number" placeholder="Ditt nummer" pattern="[0-9]*" title="Endast siffror är tillåtna" maxlength="20">
+            </div>
+        </div>
+        <div>
+            <label for="comment">Comment: <small>(max 500 tecken)</small></label>
+            <textarea id="comment" name="comment" maxlength="500" required></textarea>
+        </div>
+        <button type="submit">Lägg till</button>
+    </form>
+
+    <hr>
+    
+    <h2>Posts:</h2>
+    
+    {% for post in posts %}
+        <div class="post">
+            <div class="post-header">
+                Time: <strong>{{ datetime.fromisoformat(post.time).strftime('%Y-%m-%d %H:%M:%S') }}</strong> 
+                <br>
+                From: <strong>{{ post.name }}</strong>
+                {% if post.email %} | Email: {{ post.email }}{% endif %}
+                {% if post.phone %} | Tel: <a href="tel:{{ post.phone | replace(' ', '') }}">{{ post.phone }}</a>{% endif %}
+            </div>
+            <div class="post-comment">{{ post.comment }}</div>
+        </div>
+    {% else %}
+        <p>Inga inlägg har skrivits än.</p>
+    {% endfor %}
+
+</body>
+</html>
